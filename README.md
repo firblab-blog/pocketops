@@ -21,15 +21,13 @@ app, pocketops-pager.
 It also has a **port check** screen (which switch port and VLAN am I on, and is
 that what I expected?) and a **serial console**.
 
-> **Status: early development (milestone M11: the setup wizard, on the device and over SSH).** Config parsing, the encrypted
-> secret store and its CLI, the unlock screen, HOME as a launcher with health badges,
-> the hardened network client, the Proxmox, Uptime Kuma, Prometheus and
-> Alertmanager adapters and the PROXMOX (nodes and guests), KUMA (monitors and
-> detail), ALERTS (list and detail), K8S (your PromQL rows) and PORTCHECK
+> **Status: 0.3, in daily use on one CardputerZero.** Every screen above works
+> on the device: HOME, PROXMOX, KUMA, ALERTS, K8S, PORTCHECK
 > ([docs/portcheck.md](docs/portcheck.md)) and CONSOLE
-> ([docs/console.md](docs/console.md)) screens work; the
-> arm64 package installs and runs on the device, and tagged releases publish
-> it ([docs/releasing.md](docs/releasing.md)). See [docs/design.md](docs/design.md) for the design and milestones.
+> ([docs/console.md](docs/console.md)), with the encrypted secret store, PIN
+> unlock, the setup wizard (on the device or over SSH), idle screen-off and
+> auto-lock. Releases are on this repository's [Releases](../../releases) page.
+> See [docs/design.md](docs/design.md) for the design and milestones.
 
 ## Install on the CardputerZero
 
@@ -145,6 +143,13 @@ See [SECURITY.md](SECURITY.md) for the threat model, the rules every change
 follows, and how to report a vulnerability privately.
 
 ## Development
+
+Development happens in a private GitLab repository; the public GitHub
+repository is a one-way copy of it. Every change passes the CI in
+`.gitlab-ci.yml` before it is copied (that file includes shared templates that
+live in the private GitLab, so it doesn't run on GitHub). GitHub Actions builds
+the public releases (`.github/workflows/release.yml`). Issues are welcome; see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
 bash scripts/ci-local.sh   # every CI gate: fmt, clippy, tests, public check, deny, audit, Semgrep, gitleaks

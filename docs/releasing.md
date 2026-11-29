@@ -1,5 +1,9 @@
 # Releasing pocketops
 
+> This is the maintainer's process, which runs in a private GitLab. Public
+> releases, built by GitHub Actions from the same tag, are on the GitHub
+> repository's Releases page (step 5).
+
 A release is a `vX.Y.Z` tag on a commit already merged to `main`. Pushing
 the tag starts a tag pipeline that re-runs every gate, builds the arm64
 `.deb` and its SBOM, publishes them to the project's package registry and

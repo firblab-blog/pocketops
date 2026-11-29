@@ -1,5 +1,5 @@
 //! The setup wizard's logic, shared by the device screens and
-//! `pocketops setup` over SSH (`docs/superpowers/specs/2026-11-18-setup-wizard-design.md`).
+//! `pocketops setup` over SSH (milestone M11 in docs/design.md).
 //!
 //! Nothing here draws or reads keys. Secret values only ever travel as
 //! [`secrecy::SecretString`] and never appear in errors.

@@ -8,9 +8,9 @@ every merge request must pass.
 
 ## Reporting a vulnerability
 
-Please do not open a public issue. Report privately to the maintainers through
-the repository's confidential issue or security-advisory feature, with steps to
-reproduce. We aim to acknowledge within 7 days and to fix or mitigate
+Please do not open a public issue. Report privately on GitHub: the
+repository's **Security** tab → **Report a vulnerability** (GitHub's private
+vulnerability reporting), with steps to reproduce. We aim to acknowledge within 7 days and to fix or mitigate
 confirmed issues before disclosing them. Credit is given unless you ask
 otherwise.
 

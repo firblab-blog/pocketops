@@ -1,6 +1,6 @@
 //! The frame every redesigned screen shares: a top bar (title, page dots,
 //! data age, clock) and a footer of key hints. Measurements follow the
-//! approved spike (`docs/superpowers/specs/assets/2026-11-21-home-spike.html`).
+//! approved design mock-up (the UI milestone in docs/design.md).
 
 use embedded_graphics::pixelcolor::Rgb565;
 use embedded_graphics::prelude::*;

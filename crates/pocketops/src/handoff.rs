@@ -1,5 +1,5 @@
 //! Handing the store key between the app and setup, so the PIN is typed once
-//! (U5, `docs/superpowers/specs/2026-11-22-one-pin-design.md`).
+//! (U5 in docs/design.md).
 //!
 //! The app and setup run as two sandboxed user units (`packaging/launch`);
 //! both inherit the user manager's session keyring. The app puts the key

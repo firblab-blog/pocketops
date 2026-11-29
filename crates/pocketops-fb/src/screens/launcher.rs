@@ -1,7 +1,7 @@
 //! HOME as a launcher (U3): a summary line, then a 3×2 grid of tiles, one
 //! per thing pocketops can show with this setup, each with its icon, label
-//! and health badge. Measurements follow the approved spike
-//! (`docs/superpowers/specs/assets/2026-11-21-home-spike.html`).
+//! and health badge. Measurements follow the approved design mock-up
+//! (part U1–U3 of the UI milestone in docs/design.md).
 
 use embedded_graphics::pixelcolor::Rgb565;
 use embedded_graphics::prelude::*;
