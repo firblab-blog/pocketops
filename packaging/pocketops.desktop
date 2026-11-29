@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=pocketops
+Comment=Read-only homelab status
+Exec=/usr/lib/pocketops/launch
+Terminal=false
+Icon=share/images/pocketops.png
+Type=Application

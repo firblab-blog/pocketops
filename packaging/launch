@@ -1,0 +1,103 @@
+#!/bin/sh
+# Start pocketops from the CardputerZero launcher (APPLaunch) as a
+# transient, sandboxed systemd user unit, and wait for it to exit so the
+# launcher resumes afterwards. See SECURITY.md "Device hardening".
+#
+# - Clean start: nothing inherited from the launcher (its framebuffer
+#   descriptor, its environment); the user manager starts the process.
+# - pocketops writes nothing: the whole filesystem is read-only to it.
+# - A fixed unit name means a second launch fails instead of running twice.
+# - Devices are reached through group membership (video, input, dialout,
+#   _lldpd); a user unit can't use DeviceAllow or drop capabilities (it has
+#   none).
+#
+# Setup: when pocketops exits 10 ("open setup": no config, a broken one, or
+# `s` on HOME) or 13 (Tab on the unlock screen: `--setup --forgot`, which
+# opens on "Forgot your passphrase?"), this starts `pocketops --setup` in a second unit,
+# pocketops-setup, with the same sandbox plus write access to the config
+# directory alone. The read-only app never gains write access; only this
+# unit can write, and only there. After setup:
+#   0  saved             -> run the app again
+#   11 left, config runs -> run the app again
+#   12 nothing to run    -> back to the launcher
+#   anything else        -> back to the launcher, with that exit code
+# Setup runs at most 3 times per launch, so an app that keeps asking for it
+# can't cycle forever.
+#
+# Test: bash packaging/test-launch.sh (no device needed).
+set -eu
+
+open_setup=10
+setup_left=11
+nothing_to_run=12
+forgot=13
+max_setups=3
+
+# The unit runs with the user manager's environment, where pocketops finds
+# its config in $HOME/.config/pocketops (XDG_CONFIG_HOME isn't set there).
+confdir=$HOME/.config/pocketops
+
+unit() {
+  name=$1
+  shift
+  systemd-run --user --wait --pipe --collect --quiet \
+    --unit="$name" \
+    -p NoNewPrivileges=yes \
+    -p ProtectSystem=strict \
+    -p ProtectHome=read-only \
+    -p PrivateTmp=yes \
+    -p "RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK" \
+    -p RestrictNamespaces=yes \
+    -p RestrictRealtime=yes \
+    -p LockPersonality=yes \
+    -p MemoryDenyWriteExecute=yes \
+    -p SystemCallFilter=@system-service \
+    -p SystemCallArchitectures=native \
+    -p UMask=0077 \
+    "$@"
+}
+
+setups=0
+while :; do
+  code=0
+  unit pocketops /usr/bin/pocketops "$@" || code=$?
+  case $code in
+    "$open_setup") how=--setup ;;
+    # Tab on the unlock screen: setup opens on "Forgot your passphrase?".
+    "$forgot") how="--setup --forgot" ;;
+    *) exit "$code" ;;
+  esac
+
+  if [ "$setups" -ge "$max_setups" ]; then
+    echo "pocketops: still asks for setup after $max_setups setups; giving up" >&2
+    exit 1
+  fi
+  setups=$((setups + 1))
+
+  # ReadWritePaths= is a space-separated list, so a path with a space would
+  # grant something else. The path is expanded here, not with a unit
+  # specifier, so it is exactly the directory pocketops uses.
+  case $confdir in
+    *[[:space:]]*)
+      echo "pocketops: can't open setup: $confdir contains a space" >&2
+      exit 1
+      ;;
+  esac
+  # ReadWritePaths= needs the directory to exist; private, like its files.
+  # An existing one is left as it is (setup makes it owner-only on save).
+  if [ ! -d "$confdir" ]; then
+    mkdir -p "$HOME/.config"
+    mkdir -m 0700 "$confdir"
+  fi
+
+  code=0
+  # $how is one or two fixed flags, split on purpose.
+  # shellcheck disable=SC2086
+  unit pocketops-setup -p "ReadWritePaths=$confdir" \
+    /usr/bin/pocketops $how "$@" || code=$?
+  case $code in
+    0 | "$setup_left") ;;
+    "$nothing_to_run") exit 0 ;;
+    *) exit "$code" ;;
+  esac
+done

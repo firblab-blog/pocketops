@@ -1,0 +1,91 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/pocketops",
+    "crates/pocketops-core",
+    "crates/pocketops-fb",
+    "crates/pocketops-secrets",
+    # Dev tool: writes crates/pocketops-fb/src/assets/generated.rs. Never
+    # linked into a shipped binary.
+    "tools/assetgen",
+]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2024"
+# Oldest toolchain the workspace is verified on. CI builds with the pinned
+# toolchain in rust-toolchain.toml.
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+# Internal crates carry a version as well as a path (required for publishing,
+# and cargo-deny's wildcard ban treats a bare path as `*`).
+pocketops-core = { path = "crates/pocketops-core", version = "0.3.0" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde-saphyr = "2.1.1"
+thiserror = "2.0.21"
+url = { version = "2.5.8", features = ["serde"] }
+embedded-graphics = "0.8.2"
+# Secret store crypto: Argon2id (RFC 9106) + XChaCha20-Poly1305, RustCrypto.
+argon2 = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"] }
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["alloc"] }
+getrandom = "0.4.3"
+secrecy = "0.10.3"
+zeroize = "1.9.1"
+rpassword = "7.5.5"
+# Network: blocking HTTP with our own rustls connector (core::net). ureq is
+# pinned exactly because core::net uses its `unversioned` transport API;
+# bump deliberately and let the hostile-server tests confirm.
+ureq = { version = "=3.5.1", default-features = false }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pki-types = { version = "1.16.0", features = ["std"] }
+webpki-roots = "1.0.12"
+ring = "0.17.14"
+# PORTCHECK probes: SO_BINDTODEVICE pins each probe to the wired interface
+# without unsafe code. Pinned exactly; bump deliberately.
+socket2 = { version = "=0.6.5", features = ["all"] }
+# CONSOLE: serial-port setup (termios, raw 8N1, break) without unsafe code,
+# and the escape-sequence parser alacritty uses for the device's output.
+rustix = { version = "=1.1.6", default-features = false, features = ["std", "fs", "termios", "pty"] }
+vte = { version = "=0.15.0", default-features = false, features = ["std"] }
+# Device backend (Linux only): the keyboard's exclusive grab (EVIOCGRAB)
+# and event reading without unsafe code. Pinned exactly.
+evdev = { version = "=0.13.2", default-features = false }
+# The app's header clock: local time from the system timezone
+# (/etc/localtime + /usr/share/zoneinfo), no bundled database. Pinned.
+jiff = { version = "=1.0.1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+# U5 one PIN: the store key waits in the session keyring between the app and
+# setup (pocketops::handoff). A safe wrapper over keyctl(2), so pocketops stays
+# free of unsafe code; Linux only. Pinned exactly; bump deliberately.
+linux-keyutils = { version = "=0.2.5", default-features = false }
+serde_json = "1.0.154"
+# Same version ureq and serde-saphyr already pull in; Basic auth encoding.
+base64 = { version = "0.23.1", default-features = false, features = ["alloc"] }
+# Test-only TLS server certificates (ring backend, no aws-lc C build).
+rcgen = { version = "0.14.10", default-features = false, features = ["crypto", "ring", "pem"] }
+# Property-based fuzz tests (dev only).
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+embedded-graphics-simulator = { version = "0.8.0", default-features = false }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+
+# Optimize dependencies (not our crates) in dev/test builds: scrypt in the
+# secret store is ~20x slower unoptimized, which makes tests drag.
+# Release builds for the device: smaller, faster binaries, symbols stripped.
+# Panics unwind (the default): a panicking refresh worker stops on its own
+# and its source then shows as STALE instead of the whole app exiting.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev.package."*"]
+opt-level = 2

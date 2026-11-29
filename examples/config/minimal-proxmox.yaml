@@ -1,0 +1,20 @@
+# Smallest useful pocketops config: one Proxmox host, read-only token.
+#
+# Create the token on the Proxmox host (PVEAuditor = read-only):
+#   pveum user add pocketops@pve
+#   pveum acl modify / --users pocketops@pve --roles PVEAuditor
+#   pveum user token add pocketops@pve ro --privsep 0
+# Store the token secret on the device under the name `pve` (see README).
+unlock: pin
+sources:
+  pve:
+    type: proxmox
+    url: https://pve.example.lan:8006
+    token_id: pocketops@pve!ro
+    token_secret: { secret: pve }
+    # Self-signed certificate? Pin it instead of disabling verification:
+    #   openssl s_client -connect pve.example.lan:8006 </dev/null 2>/dev/null \
+    #     | openssl x509 -noout -fingerprint -sha256
+    tls:
+      pin_sha256: "AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89"
+screens: [home, proxmox]

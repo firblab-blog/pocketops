@@ -1,0 +1,3 @@
+# Paths never copied to the public repo (one per line; trailing / = directory).
+# The copy job and scripts/publiccheck read this file. Not secret.
+docs/superpowers/

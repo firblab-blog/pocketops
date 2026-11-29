@@ -1,0 +1,4 @@
+unlock: none
+sources:
+  x: { type: nagios, url: https://nagios.example.lan }
+screens: [home]

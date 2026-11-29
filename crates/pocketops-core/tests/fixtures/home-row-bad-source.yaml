@@ -1,0 +1,7 @@
+unlock: none
+sources:
+  kuma: { type: uptime_kuma, url: https://status.example.lan, api_key: { secret: kuma } }
+screens: [home]
+home:
+  rows:
+    - { label: K3S, source: kuma, query: up }

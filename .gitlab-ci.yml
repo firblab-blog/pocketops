@@ -1,0 +1,266 @@
+# =============================================================================
+# pocketops — GitLab CI/CD Pipeline
+# =============================================================================
+# Reuses the shared Rust templates from infrastructure/ci-templates
+# (source of truth: firblab/ci-templates/rust-ci.yml, rust-security-ci.yml).
+#
+# Stages:
+#   validate — rustfmt, clippy (-D warnings), tests, the launch script's test,
+#              public:check (no private FirbLab value in public-bound files)
+#   scan     — cargo-deny (advisories, bans, licenses, sources), cargo-audit,
+#              Semgrep project rules (.semgrep/), gitleaks secret scan
+#   package  — aarch64 release build, the .deb and its CycloneDX SBOM
+#   release  — tag pipelines only: registry upload and the GitLab release
+#   publish  — default branch and release tags only: public:publish copies the
+#              checked tree to the public copy (GitHub via a GitLab mirror)
+#
+# All jobs block merging (protected branch requires a passing pipeline).
+# scripts/ci-local.sh runs the same gates locally.
+#
+# Runs on merge requests, on the default branch, and on release tags
+# (vX.Y.Z). A tag pipeline re-runs every gate (a new advisory since the merge
+# stops the release), then publishes; see docs/releasing.md.
+# =============================================================================
+
+include:
+  - project: 'infrastructure/ci-templates'
+    ref: main
+    file:
+      - rust-ci.yml
+      - rust-security-ci.yml
+      - semgrep-ci.yml
+
+stages:
+  - validate
+  - scan
+  - package
+  - release
+  - publish
+
+variables:
+  # Pinned to the same release as rust-toolchain.toml. Bump both together.
+  FIRBLAB_RUST_IMAGE: rust:1.100.0-trixie
+  FIRBLAB_RUST_SECURITY_IMAGE: rust:1.100.0-trixie
+  # Pinned scanner images. scripts/ci-local.sh reads these tags to require
+  # matching (or newer) local tool versions.
+  SEMGREP_IMAGE: semgrep/semgrep:1.184.0
+  GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1
+  # Shell linter for the launch script and helpers: pinned exactly (tag and
+  # digest), because versions rename warnings (SC2317 became SC2329 in
+  # 0.11), so "at least" isn't enough. scripts/ci-local.sh requires the same
+  # version locally.
+  SHELLCHECK_IMAGE: koalaman/shellcheck-alpine:v0.11.0@sha256:9955be09ea7f0dbf7ae942ac1f2094355bb30d96fffba0ec09f5432207544002
+  SEMGREP_RULES: .semgrep/rust-security.yml
+  # Never send scan metrics to semgrep.dev.
+  SEMGREP_SEND_METRICS: "off"
+  # SBOM generator, built in CI from crates.io (pinned, --locked).
+  CARGO_CYCLONEDX_VERSION: "0.5.10"
+  # GitLab CLI image for the release keyword (release-cli is deprecated);
+  # tag and digest pinned.
+  GLAB_IMAGE: registry.gitlab.com/gitlab-org/cli:v1.128.0@sha256:00884510ffcbb6b03c0abc5dd058d7728a646cab2a419de4a7108d073ce90a03
+
+# The template jobs run on MRs and the default branch; every job here also
+# runs on release tags. Tag protection (v*, maintainers only) is FirbLab
+# Terraform Layer 03.
+.pipeline-rules:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+
+.release-rules:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+
+rust:fmt:
+  extends: [.rust-fmt, .pipeline-rules]
+
+rust:clippy:
+  extends: [.rust-clippy, .pipeline-rules]
+
+rust:test:
+  extends: [.rust-test, .pipeline-rules]
+
+# The type and icon tables are generated from assets/fonts and
+# tools/assetgen; a stale table fails here (run `cargo run -p assetgen`).
+assets:check:
+  extends: [.pipeline-rules]
+  stage: validate
+  image: ${FIRBLAB_RUST_IMAGE}
+  tags: [docker]
+  script:
+    - cargo run -q -p assetgen -- --check
+
+# Lint every shell script with the pinned shellcheck.
+lint:shell:
+  extends: [.pipeline-rules]
+  stage: validate
+  image:
+    name: ${SHELLCHECK_IMAGE}
+    entrypoint: [""]
+  tags: [docker]
+  script:
+    - shellcheck --version
+    - shellcheck packaging/launch packaging/test-launch.sh packaging/build-deb.sh packaging/check-release-tag.sh packaging/test-check-release-tag.sh scripts/device-test.sh
+
+# The launch script decides between the read-only app and the writable
+# setup unit; its test runs every path with a stub systemd-run.
+packaging:launch:
+  extends: [.pipeline-rules]
+  stage: validate
+  image: ${FIRBLAB_RUST_IMAGE}
+  tags: [docker]
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends python3
+    - bash packaging/test-launch.sh
+    - bash packaging/test-check-release-tag.sh
+    # The device-test helpers that need no device (scripts/devtest).
+    - python3 -I -m unittest discover -s scripts/devtest -p 'test_*.py'
+
+# The public GitHub repo is a one-way copy of main with nothing rewritten, so
+# every file outside .public-exclude must be free of private FirbLab values.
+# The deny-list is PUBLIC_DENYLIST_B64, set by FirbLab Terraform Layer 03
+# from firblab's scripts/sanitize.yml: masked, hidden and deliberately
+# unprotected so merge request pipelines receive it. A missing variable fails
+# the job (never a silent skip). Findings name file, line and rule only.
+public:check:
+  extends: [.pipeline-rules]
+  stage: validate
+  image: ${FIRBLAB_RUST_IMAGE}
+  tags: [docker]
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends python3
+    - python3 -I -m unittest discover -s scripts/publiccheck -p 'test_*.py'
+    - python3 -I scripts/publiccheck/public_check.py
+
+rust:deny:
+  extends: [.cargo-deny, .pipeline-rules]
+
+rust:audit:
+  extends: [.cargo-audit, .pipeline-rules]
+
+security:semgrep:
+  extends: [.semgrep-scan, .pipeline-rules]
+  stage: scan
+  before_script:
+    # Prove every rule fires on its test cases before trusting a clean scan.
+    - semgrep --test --metrics=off --config .semgrep/rust-security.yml .semgrep/rust-security.rs
+
+security:gitleaks:
+  stage: scan
+  image:
+    name: ${GITLEAKS_IMAGE}
+    entrypoint: [""]
+  tags: [docker]
+  variables:
+    GIT_DEPTH: "0"   # scan full history, not just the last commit
+  script:
+    - gitleaks git --redact --no-banner --exit-code 1 .
+  rules: !reference [.pipeline-rules, rules]
+
+# Refuse a release tag that isn't vX.Y.Z, doesn't match Cargo.toml, or isn't
+# on the default branch, before anything else runs.
+release:check-tag:
+  extends: .release-rules
+  stage: validate
+  image: ${FIRBLAB_RUST_IMAGE}
+  tags: [docker]
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - bash packaging/release.sh check-tag
+
+# aarch64 build with Debian's own cross toolchain, from the same Debian
+# release as the device (trixie, glibc 2.41), so the binary can't need a
+# newer C library than the device has; build-deb.sh checks that too.
+package:deb:
+  extends: [.rust-base, .pipeline-rules]
+  stage: package
+  script:
+    - apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross binutils dpkg-dev
+    - rustup target add aarch64-unknown-linux-gnu
+    - export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+    - export CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc AR_aarch64_unknown_linux_gnu=aarch64-linux-gnu-ar
+    - cargo build --release --locked --target aarch64-unknown-linux-gnu -p pocketops -p pocketops-secrets
+    # SBOM of exactly what ships: the pocketops binary for the device target,
+    # runtime dependencies only (the same Cargo.lock as the build).
+    - cargo install cargo-cyclonedx --locked --version "${CARGO_CYCLONEDX_VERSION}"
+    - cargo cyclonedx --manifest-path crates/pocketops/Cargo.toml --format json --spec-version 1.6 --target aarch64-unknown-linux-gnu --describe binaries --no-build-deps
+    - bash packaging/build-deb.sh target/aarch64-unknown-linux-gnu/release/pocketops target/aarch64-unknown-linux-gnu/release/pocketops-secrets dist crates/pocketops/pocketops_bin.cdx.json
+    # Both binaries must be in the package. grep -c reads the whole listing
+    # (grep -q would stop at the match and kill dpkg-deb's tar with SIGPIPE,
+    # which pipefail turns into a failed job); it exits 1 on no match.
+    - dpkg-deb -c dist/*.deb | grep -c ' \./usr/bin/pocketops-secrets$' >/dev/null
+    # The font licence travels with the glyphs rendered from it.
+    - dpkg-deb -c dist/*.deb | grep -c ' \./usr/share/doc/pocketops/fonts/OFL\.txt$' >/dev/null
+  artifacts:
+    name: "pocketops-${CI_COMMIT_SHORT_SHA}-arm64"
+    paths:
+      - dist/
+    expire_in: 30 days
+
+# Upload to the generic package registry (pocketops/<version>, immutable),
+# then create the release from it. The job token only reaches the GitLab API.
+release:publish:
+  extends: .release-rules
+  stage: release
+  image: ${FIRBLAB_RUST_IMAGE}
+  tags: [docker]
+  needs: [package:deb]
+  script:
+    - bash packaging/release.sh publish dist
+  artifacts:
+    paths:
+      - dist/release.md
+    reports:
+      dotenv: dist/release.env
+    expire_in: never
+
+release:gitlab:
+  extends: .release-rules
+  stage: release
+  image: ${GLAB_IMAGE}
+  tags: [docker]
+  needs: [release:publish]
+  variables:
+    GLAB_ENABLE_CI_AUTOLOGIN: "true"
+  script:
+    - echo "Creating release ${CI_COMMIT_TAG}"
+  release:
+    tag_name: ${CI_COMMIT_TAG}
+    name: pocketops ${CI_COMMIT_TAG}
+    description: ./dist/release.md
+    assets:
+      links:
+        - name: pocketops_${RELEASE_VERSION}_arm64.deb
+          url: ${RELEASE_PACKAGE_URL}/pocketops_${RELEASE_VERSION}_arm64.deb
+          link_type: package
+        - name: pocketops_${RELEASE_VERSION}_arm64.deb.sha256
+          url: ${RELEASE_PACKAGE_URL}/pocketops_${RELEASE_VERSION}_arm64.deb.sha256
+          link_type: other
+        - name: pocketops_${RELEASE_VERSION}_arm64.cdx.json (SBOM)
+          url: ${RELEASE_PACKAGE_URL}/pocketops_${RELEASE_VERSION}_arm64.cdx.json
+          link_type: other
+
+# One-way public showcase: copy the checked tree (minus .public-exclude) to
+# the private GitLab project pocketops-public, which FirbLab push-mirrors to
+# the public GitHub repo; on a release tag, tag the matching public
+# commit so GitHub Actions builds the public release
+# (.github/workflows/release.yml). Runs after every gate (last stage), one at
+# a time, never on merge requests. Needs PUBLIC_PUSH_TOKEN (FirbLab Terraform
+# Layer 03, protected: main and v* tags only) and PUBLIC_DENYLIST_B64.
+public:publish:
+  stage: publish
+  image: ${FIRBLAB_RUST_IMAGE}
+  tags: [docker]
+  resource_group: public-publish
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      variables:
+        PUBLISH_MODE: main
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+      variables:
+        PUBLISH_MODE: tag
+  script:
+    - apt-get update && apt-get install -y --no-install-recommends python3
+    - python3 -I scripts/publiccheck/publish.py --mode "${PUBLISH_MODE}"

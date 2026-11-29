@@ -1,0 +1,10 @@
+unlock: none
+sources:
+  kuma:
+    type: uptime_kuma
+    url: https://status.example.lan
+    api_key: { secret: kuma }
+    tls:
+      ca_file: /etc/pocketops/ca.pem
+      pin_sha256: "AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89"
+screens: [home]

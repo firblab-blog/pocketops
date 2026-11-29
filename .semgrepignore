@@ -1,0 +1,7 @@
+# Semgrep rule test cases are intentionally insecure; they are exercised by
+# `semgrep --test`, not scanned as project code.
+.semgrep/
+# Build output and caches (a .semgrepignore replaces Semgrep's defaults).
+target/
+.cargo/
+.git/

@@ -1,0 +1,16 @@
+[package]
+name = "pocketops-secrets"
+description = "Create and manage the pocketops encrypted secret store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pocketops-core.workspace = true
+secrecy.workspace = true
+rpassword.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,19 @@
+[package]
+name = "assetgen"
+description = "Dev tool: rasterizes the vendored font and the icons into pocketops-fb's tables. Never shipped."
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+# Rasterizing only, on the developer's machine and in CI: anti-aliased fills
+# (glyph outlines) and round-capped strokes (icons). No PNG support needed.
+tiny-skia = { version = "=0.11.4", default-features = false, features = ["std"] }
+# Font outlines and metrics (Google Fonts' fontations; ttf-parser is
+# unmaintained, RUSTSEC-2026-0192).
+skrifa = "=0.50.0"
+
+[lints]
+workspace = true

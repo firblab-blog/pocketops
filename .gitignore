@@ -1,0 +1,8 @@
+/target
+/.cargo
+# Never commit real configs or secret stores — only examples/ belong in git.
+config.yaml
+*.store
+*.store.tmp
+*.cdx.json
+__pycache__/

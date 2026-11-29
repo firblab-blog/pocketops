@@ -1,0 +1,13 @@
+unlock: pin
+sources:
+  prom:
+    type: prometheus
+    url: https://prometheus.example.lan
+    auth: { basic: { username: "a:b", password: { secret: prom } } }
+  grafana:
+    type: prometheus
+    url: https://grafana.example.lan
+    transport: { grafana_proxy: { datasource_uid: "../admin" } }
+  am_direct: { type: alertmanager, via: prom, datasource_uid: alertmanager }
+  am_nouid: { type: alertmanager, via: grafana }
+screens: [home, alerts]

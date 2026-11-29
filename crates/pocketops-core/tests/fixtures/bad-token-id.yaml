@@ -1,0 +1,8 @@
+unlock: pin
+sources:
+  pve:
+    type: proxmox
+    url: https://pve.example.lan:8006
+    token_id: "pocketops@pve!ro\r\nX-Evil: 1"
+    token_secret: { secret: pve }
+screens: [home, proxmox]

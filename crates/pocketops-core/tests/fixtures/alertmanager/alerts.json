@@ -1,0 +1,330 @@
+[
+  {
+    "annotations": {
+      "description": "ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et d",
+      "runbook_url": "https://docs.example.lan/runbook_url/1",
+      "summary": "ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et "
+    },
+    "endsAt": "2026-11-17T17:12:04.337Z",
+    "fingerprint": "0000000000000001",
+    "generatorURL": "https://prometheus.example.lan/graph?g0.expr=redacted",
+    "labels": {
+      "alertname": "AlertmanagerClusterFailedToSendAlerts",
+      "integration": "integration-1",
+      "namespace": "namespace-1",
+      "prometheus": "prometheus-1",
+      "service": "service-1",
+      "severity": "critical"
+    },
+    "receivers": [
+      {
+        "name": "receiver-1"
+      }
+    ],
+    "startsAt": "2026-11-17T01:36:34.337Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-11-17T17:08:04.355Z"
+  },
+  {
+    "annotations": {
+      "description": "dolor sit amet consectetur adipiscing elit sed do eiusmod te",
+      "runbook_url": "https://docs.example.lan/runbook_url/2",
+      "summary": "dolor sit amet consectetur adipiscin"
+    },
+    "endsAt": "2026-11-17T17:12:02.701Z",
+    "fingerprint": "0000000000000002",
+    "generatorURL": "https://prometheus.example.lan/graph?g0.expr=redacted",
+    "labels": {
+      "alertname": "TargetDown",
+      "job": "job-1",
+      "prometheus": "prometheus-1",
+      "severity": "warning"
+    },
+    "receivers": [
+      {
+        "name": "receiver-1"
+      }
+    ],
+    "startsAt": "2026-11-17T01:21:32.701Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-11-17T17:08:02.706Z"
+  },
+  {
+    "annotations": {
+      "description": "sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt",
+      "runbook_url": "https://docs.example.lan/runbook_url/3",
+      "summary": "sit amet consectetur adipiscing elit"
+    },
+    "endsAt": "2026-11-17T17:12:02.701Z",
+    "fingerprint": "0000000000000003",
+    "generatorURL": "https://prometheus.example.lan/graph?g0.expr=redacted",
+    "labels": {
+      "alertname": "TargetDown",
+      "job": "job-2",
+      "prometheus": "prometheus-1",
+      "severity": "warning"
+    },
+    "receivers": [
+      {
+        "name": "receiver-1"
+      }
+    ],
+    "startsAt": "2026-11-17T01:21:32.701Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-11-17T17:08:02.706Z"
+  },
+  {
+    "annotations": {
+      "description": "amet consectetur adipiscing elit sed do eiusmod tempor inci",
+      "runbook_url": "https://docs.example.lan/runbook_url/4",
+      "summary": "amet consectetur adipiscing elit sed do eiusmod temp"
+    },
+    "endsAt": "2026-11-17T17:12:13.053Z",
+    "fingerprint": "0000000000000004",
+    "generatorURL": "https://prometheus.example.lan/graph?g0.expr=redacted",
+    "labels": {
+      "alertname": "KubeProxyDown",
+      "job": "job-3",
+      "prometheus": "prometheus-1",
+      "severity": "critical"
+    },
+    "receivers": [
+      {
+        "name": "receiver-1"
+      }
+    ],
+    "startsAt": "2026-11-17T01:21:43.053Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-11-17T17:08:13.055Z"
+  },
+  {
+    "annotations": {
+      "description": "consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore ",
+      "runbook_url": "https://docs.example.lan/runbook_url/5",
+      "summary": "consectetur adipiscing elit sed do eiusmod tempor in"
+    },
+    "endsAt": "2026-11-17T17:11:52.451Z",
+    "fingerprint": "0000000000000005",
+    "generatorURL": "https://prometheus.example.lan/graph?g0.expr=redacted",
+    "labels": {
+      "alertname": "KubeControllerManagerDown",
+      "job": "job-4",
+      "prometheus": "prometheus-1",
+      "severity": "critical"
+    },
+    "receivers": [
+      {
+        "name": "receiver-1"
+      }
+    ],
+    "startsAt": "2026-11-17T01:21:22.451Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-11-17T17:07:52.452Z"
+  },
+  {
+    "annotations": {
+      "description": "adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua lorem ipsum dolor sit amet consectetur adipis",
+      "runbook_url": "https://docs.example.lan/runbook_url/6",
+      "summary": "adipiscing elit sed do eiusmod tempor incididunt ut la"
+    },
+    "endsAt": "2026-11-17T17:12:04.337Z",
+    "fingerprint": "0000000000000006",
+    "generatorURL": "https://prometheus.example.lan/graph?g0.expr=redacted",
+    "labels": {
+      "alertname": "AlertmanagerFailedToSendAlerts",
+      "container": "container-1",
+      "endpoint": "endpoint-1",
+      "instance": "instance-1",
+      "integration": "integration-1",
+      "job": "job-5",
+      "namespace": "namespace-1",
+      "pod": "pod-1",
+      "prometheus": "prometheus-1",
+      "reason": "reason-1",
+      "service": "service-1",
+      "severity": "warning"
+    },
+    "receivers": [
+      {
+        "name": "receiver-1"
+      }
+    ],
+    "startsAt": "2026-11-17T01:36:34.337Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-11-17T17:08:04.348Z"
+  },
+  {
+    "annotations": {
+      "description": "elit sed do eiusmod tempor incididunt ut labore et dolore magna",
+      "runbook_url": "https://docs.example.lan/runbook_url/7",
+      "summary": "elit sed do eiusmod tempor incididun"
+    },
+    "endsAt": "2026-11-17T17:12:02.701Z",
+    "fingerprint": "0000000000000007",
+    "generatorURL": "https://prometheus.example.lan/graph?g0.expr=redacted",
+    "labels": {
+      "alertname": "TargetDown",
+      "job": "job-6",
+      "prometheus": "prometheus-1",
+      "severity": "warning"
+    },
+    "receivers": [
+      {
+        "name": "receiver-1"
+      }
+    ],
+    "startsAt": "2026-11-17T01:21:32.701Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-11-17T17:08:02.706Z"
+  },
+  {
+    "annotations": {
+      "description": "sed do eiusmod tempor incididunt ut labore et dolore magna aliqua lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna",
+      "runbook_url": "https://docs.example.lan/runbook_url/8",
+      "summary": "sed do eiusmod tempor incididunt ut labore et dolore magna aliqua lorem ipsum dolor sit"
+    },
+    "endsAt": "2026-11-17T17:12:32.701Z",
+    "fingerprint": "0000000000000008",
+    "generatorURL": "https://prometheus.example.lan/graph?g0.expr=redacted",
+    "labels": {
+      "alertname": "Watchdog",
+      "prometheus": "prometheus-1",
+      "severity": "none"
+    },
+    "receivers": [
+      {
+        "name": "receiver-2"
+      }
+    ],
+    "startsAt": "2026-11-17T01:20:32.701Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-11-17T17:08:32.705Z"
+  },
+  {
+    "annotations": {
+      "description": "do eiusmod tempor incididunt ut labore et dolore magna aliqua l",
+      "runbook_url": "https://docs.example.lan/runbook_url/9",
+      "summary": "do eiusmod tempor incididunt ut labore et dolore mag"
+    },
+    "endsAt": "2026-11-17T17:12:16.674Z",
+    "fingerprint": "0000000000000009",
+    "generatorURL": "https://prometheus.example.lan/graph?g0.expr=redacted",
+    "labels": {
+      "alertname": "KubeSchedulerDown",
+      "job": "job-7",
+      "prometheus": "prometheus-1",
+      "severity": "critical"
+    },
+    "receivers": [
+      {
+        "name": "receiver-1"
+      }
+    ],
+    "startsAt": "2026-11-17T01:21:46.674Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-11-17T17:08:16.676Z"
+  },
+  {
+    "annotations": {
+      "description": "eiusmod tempor incididunt ut labore et dolore magna aliqua lorem ipsu",
+      "runbook_url": "https://docs.example.lan/runbook_url/10",
+      "summary": "eiusmod tempor incididunt ut labore "
+    },
+    "endsAt": "2026-11-17T17:12:02.701Z",
+    "fingerprint": "000000000000000a",
+    "generatorURL": "https://prometheus.example.lan/graph?g0.expr=redacted",
+    "labels": {
+      "alertname": "TargetDown",
+      "job": "job-8",
+      "prometheus": "prometheus-1",
+      "severity": "warning"
+    },
+    "receivers": [
+      {
+        "name": "receiver-1"
+      }
+    ],
+    "startsAt": "2026-11-17T01:21:32.701Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-11-17T17:08:02.706Z"
+  },
+  {
+    "annotations": {
+      "description": "tempor incididunt ut labore et dolore magna aliqua lorem ipsum dol",
+      "runbook_url": "https://docs.example.lan/runbook_url/11",
+      "summary": "tempor incididunt ut labore et dolor"
+    },
+    "endsAt": "2026-11-17T17:12:02.701Z",
+    "fingerprint": "000000000000000b",
+    "generatorURL": "https://prometheus.example.lan/graph?g0.expr=redacted",
+    "labels": {
+      "alertname": "TargetDown",
+      "job": "job-9",
+      "prometheus": "prometheus-1",
+      "severity": "warning"
+    },
+    "receivers": [
+      {
+        "name": "receiver-1"
+      }
+    ],
+    "startsAt": "2026-11-17T01:21:32.701Z",
+    "status": {
+      "inhibitedBy": [],
+      "mutedBy": [],
+      "silencedBy": [],
+      "state": "active"
+    },
+    "updatedAt": "2026-11-17T17:08:02.706Z"
+  }
+]

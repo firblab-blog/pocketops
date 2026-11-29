@@ -1,0 +1,149 @@
+# =============================================================================
+# release.yml: build and publish a pocketops release on GitHub.
+# =============================================================================
+# The public repository is a one-way copy of pocketops: its private CI copies
+# each checked main commit here and tags the matching commit on a release.
+# This workflow runs when a vX.Y.Z tag arrives and builds the release from
+# that tag on GitHub's own arm64 runner, in two jobs:
+#   build    (read-only token) check the tag (version = Cargo.toml, commit
+#            on main) → test → build → SBOM → .deb → content checks.
+#   release  (write, OIDC) re-check the SHA-256 → build provenance → release.
+# The build job runs crates.io build scripts, so it gets no write access and
+# no OIDC token: a compromised dependency can't sign provenance or publish.
+#
+# It uses only this run's GITHUB_TOKEN (no stored secrets). Every action is
+# pinned to a full commit SHA. Toolchain and SBOM tool come from the repo's
+# own pins (rust-toolchain.toml, CARGO_CYCLONEDX_VERSION in .gitlab-ci.yml),
+# the same ones the private GitLab build uses. The two builds are separate:
+# their .deb checksums differ.
+#
+# Verify a download:
+#   sha256sum -c pocketops_<version>_arm64.deb.sha256
+#   gh attestation verify pocketops_<version>_arm64.deb --repo <owner>/pocketops
+# =============================================================================
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the tag
+        run: |
+          git fetch --no-tags origin main:refs/remotes/origin/main
+          bash packaging/check-release-tag.sh "${GITHUB_REF_NAME}"
+
+      - name: Install the pinned toolchain
+        run: |
+          rustup toolchain install
+          rustc --version
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev
+
+      - name: Test
+        run: cargo test --all-features --locked
+
+      - name: Build
+        run: cargo build --release --locked -p pocketops -p pocketops-secrets
+
+      - name: SBOM
+        run: |
+          v=$(sed -n 's/^ *CARGO_CYCLONEDX_VERSION: *"\(.*\)"/\1/p' .gitlab-ci.yml)
+          test -n "$v"
+          cargo install cargo-cyclonedx --locked --version "$v"
+          cargo cyclonedx --manifest-path crates/pocketops/Cargo.toml --format json --spec-version 1.6 --describe binaries --no-build-deps
+
+      - name: Package
+        run: |
+          bash packaging/build-deb.sh target/release/pocketops target/release/pocketops-secrets dist crates/pocketops/pocketops_bin.cdx.json
+          # Both binaries and the font licence must be in the package (grep -c
+          # reads the whole listing; grep -q would SIGPIPE dpkg-deb).
+          dpkg-deb -c dist/*.deb | grep -c ' \./usr/bin/pocketops-secrets$' >/dev/null
+          dpkg-deb -c dist/*.deb | grep -c ' \./usr/share/doc/pocketops/fonts/OFL\.txt$' >/dev/null
+          # build-deb.sh wrote the .sha256 next to the .deb; check it matches.
+          (cd dist && sha256sum -c ./*.deb.sha256)
+          ls -l dist
+
+      - name: Hand the files to the release job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: |
+            dist/*.deb
+            dist/*.deb.sha256
+            dist/*.cdx.json
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write      # create the release
+      id-token: write      # sign the provenance
+      attestations: write  # store the provenance
+    steps:
+      - name: Take the built files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+
+      - name: Check the checksum
+        run: (cd dist && sha256sum -c ./*.deb.sha256)
+
+      - name: Build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.deb
+
+      - name: Release notes
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          sum=$(cut -d' ' -f1 dist/*.deb.sha256)
+          cat > dist/notes.md <<EOF
+          pocketops ${v} for the M5Stack CardputerZero (arm64 Raspberry Pi OS).
+
+          SHA-256 of \`pocketops_${v}_arm64.deb\`: \`${sum}\`
+
+          Install:
+
+          \`\`\`
+          sha256sum -c pocketops_${v}_arm64.deb.sha256
+          gh attestation verify pocketops_${v}_arm64.deb --repo ${GITHUB_REPOSITORY}
+          sudo apt install ./pocketops_${v}_arm64.deb
+          \`\`\`
+
+          Built on GitHub Actions from this tag, with build provenance. The SBOM
+          (CycloneDX) is attached.
+          EOF
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          name: pocketops ${{ github.ref_name }}
+          body_path: dist/notes.md
+          files: |
+            dist/*.deb
+            dist/*.deb.sha256
+            dist/*.cdx.json
+          fail_on_unmatched_files: true

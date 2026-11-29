@@ -1,0 +1,2 @@
+# Proper nouns that clippy::doc_markdown should not demand backticks for.
+doc-valid-idents = ["PromQL", "CardputerZero", ".."]

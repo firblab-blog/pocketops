@@ -1,0 +1,31 @@
+# Expected map for PORTCHECK (format: docs/portcheck.md). Hand-written here;
+# FirbLab generates its own from Terraform Layer 00.
+version: 1
+vlans:
+  - id: 10
+    name: Management
+    subnet: 192.0.2.0/24
+    gateway: 192.0.2.1
+  - id: 20
+    name: Services
+    subnet: 198.51.100.0/24
+    gateway: 198.51.100.1
+    reach:
+      - { name: dns, host: 198.51.100.1, port: 53, expect: open }
+      - { name: vault, host: 192.0.2.10, port: 8200, expect: open }
+      - { name: pve-ui, host: 192.0.2.2, port: 8006, expect: blocked }
+ports:
+  # `switch` and `port` must match what the switch sends over LLDP exactly;
+  # check with `lldpcli show neighbors` on the device.
+  - switch: switch-03
+    port: Port 4
+    device: archive
+    profile: Services Access
+    native_vlan: 20
+    tagged_vlans: []        # access port: no tagged VLANs
+  - switch: switch-03
+    port: Port 3
+    device: pve-04
+    profile: Proxmox Trunk
+    native_vlan: 10
+    tagged_vlans: [20]      # checked only if the switch advertises VLANs

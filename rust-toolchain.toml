@@ -1,0 +1,5 @@
+# Pinned toolchain for reproducible builds (CI image is pinned to the same
+# release in .gitlab-ci.yml). Bump both together.
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]

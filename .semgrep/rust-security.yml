@@ -1,0 +1,65 @@
+# Project-specific security rules for pocketops (see SECURITY.md).
+# Each rule has annotated test cases in rust-security.rs; `semgrep --test
+# .semgrep/` proves every rule fires on bad code and stays quiet on good code.
+rules:
+  - id: pocketops-no-insecure-tls
+    languages: [rust]
+    severity: ERROR
+    message: >-
+      TLS verification must never be disabled (SECURITY.md rule 3, threat T4).
+      For self-signed hosts, pin the certificate's SHA-256 instead. The only
+      allowed custom verifier is the pin verifier in core::net::tls, which
+      carries a nosemgrep marker and is covered by the hostile-server tests.
+    pattern-either:
+      - pattern: $B.danger_accept_invalid_certs(...)
+      - pattern: $B.danger_accept_invalid_hostnames(...)
+      - pattern: $C.dangerous()
+      - pattern: $B.disable_verification(...)
+
+  - id: pocketops-secret-in-format
+    languages: [rust]
+    severity: ERROR
+    message: >-
+      A secret value is passed to a formatting, printing or panic macro, where
+      it can reach logs, errors or the screen (SECURITY.md rule 4, threat T7).
+      Use secrets only at the point of use (an HTTP header or the KDF).
+    # Semgrep's Rust parser does not look inside macro arguments, so
+    # structural `<... ...>` patterns silently match nothing here. A regex over
+    # the whole macro call (up to the statement's `;`, across lines) does.
+    pattern-regex: '\b(format|print|println|eprint|eprintln|write|writeln|panic|dbg|format_args)!\s*\([^;]*?\bexpose_secret\s*\('
+
+  - id: pocketops-no-plain-http
+    languages: [rust]
+    severity: ERROR
+    message: >-
+      Plain http:// URL in source. pocketops talks to services over TLS only
+      (SECURITY.md rule 3, threat T4).
+    pattern-regex: '"http://'
+    paths:
+      include:
+        - "crates/*/src/**"
+        - "rust-security.rs"
+
+  - id: pocketops-process-only-via-tools
+    languages: [rust]
+    severity: ERROR
+    message: >-
+      External programs are started only by core::portcheck::tools::run
+      (SECURITY.md rule 9, threat T13): absolute path, no shell, empty
+      environment, bounded output and time. Call that instead.
+    pattern-regex: '\bCommand::new\s*\('
+    paths:
+      include:
+        - "crates/*/src/**"
+        - "rust-security.rs"
+      exclude:
+        - "crates/pocketops-core/src/portcheck/tools.rs"
+
+  - id: pocketops-no-unsafe-attribute-escape
+    languages: [rust]
+    severity: ERROR
+    message: >-
+      Re-allowing `unsafe_code` defeats the workspace-wide forbid
+      (SECURITY.md rule 2, threat T10).
+    pattern-either:
+      - pattern-regex: 'allow\s*\(\s*unsafe_code\s*\)'

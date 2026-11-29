@@ -1,0 +1,49 @@
+# cargo-deny policy — run in CI by the shared `.cargo-deny` template.
+#   cargo deny check advisories bans licenses sources
+
+[graph]
+targets = ["aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu", "aarch64-apple-darwin"]
+
+[advisories]
+# Fail on any RustSec advisory (vulnerable, unmaintained, unsound, yanked).
+yanked = "deny"
+
+[licenses]
+# Permissive licenses compatible with distributing pocketops as
+# MIT OR Apache-2.0. Add to this list deliberately, never with a wildcard.
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-3-Clause",
+  # BSD-2-Clause: OSI-approved permissive (BSD-3 minus the endorsement
+  # clause); arrayref, via tiny-skia, in the dev-only tools/assetgen (U1).
+  # Nothing that ships uses it.
+  "BSD-2-Clause",
+  # Zlib: OSI-approved permissive; foldhash, via skrifa's read-fonts, in the
+  # dev-only tools/assetgen (U1). Nothing that ships uses it.
+  "Zlib",
+  "Unicode-3.0",
+  # ISC: OSI-approved permissive (MIT-equivalent); ring, rustls-webpki and
+  # untrusted (the rustls TLS stack, added in M4 core::net).
+  "ISC",
+  # CDLA-Permissive-2.0: permissive data licence for the Mozilla root
+  # certificate list bundled by webpki-roots (M4 core::net).
+  "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Removed for cause; adding them back must be a deliberate, reviewed change.
+deny = [
+  { crate = "age", reason = "pulled ~190 crates and RustSec advisories for unused features; see docs/secret-store-format.md" },
+  { crate = "crypto-bigint", reason = "RUSTSEC-2026-0387 timing side-channels; not needed by the secret store" },
+  { crate = "openssl", reason = "use rustls; no C TLS stack on the device" },
+]
+
+[sources]
+# crates.io only — no git dependencies or alternate registries.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

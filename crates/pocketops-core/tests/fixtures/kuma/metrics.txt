@@ -1,0 +1,119 @@
+# HELP monitor_cert_days_remaining The number of days remaining until the certificate expires
+# TYPE monitor_cert_days_remaining gauge
+monitor_cert_days_remaining{monitor_id="1",monitor_name="Monitor 1",monitor_type="http",monitor_url="https://host-1.example.lan",monitor_hostname="null",monitor_port="null"} 75
+monitor_cert_days_remaining{monitor_id="2",monitor_name="Monitor 2",monitor_type="http",monitor_url="https://host-2.example.lan",monitor_hostname="null",monitor_port="null"} 75
+monitor_cert_days_remaining{monitor_id="5",monitor_name="Monitor 5",monitor_type="http",monitor_url="https://host-3.example.lan",monitor_hostname="null",monitor_port="null"} 75
+monitor_cert_days_remaining{monitor_id="6",monitor_name="Monitor 6",monitor_type="http",monitor_url="https://host-4.example.lan",monitor_hostname="null",monitor_port="null"} 75
+monitor_cert_days_remaining{monitor_id="11",monitor_name="Monitor 11",monitor_type="http",monitor_url="https://192.0.2.5:8006",monitor_hostname="null",monitor_port="null"} 451
+monitor_cert_days_remaining{monitor_id="12",monitor_name="Monitor 12",monitor_type="http",monitor_url="https://192.0.2.6:8006",monitor_hostname="null",monitor_port="null"} 451
+monitor_cert_days_remaining{monitor_id="13",monitor_name="Monitor 13",monitor_type="http",monitor_url="https://192.0.2.7:8006",monitor_hostname="null",monitor_port="null"} 451
+
+# HELP monitor_cert_is_valid Is the certificate still valid? (1 = Yes, 0= No)
+# TYPE monitor_cert_is_valid gauge
+monitor_cert_is_valid{monitor_id="1",monitor_name="Monitor 1",monitor_type="http",monitor_url="https://host-1.example.lan",monitor_hostname="null",monitor_port="null"} 1
+monitor_cert_is_valid{monitor_id="2",monitor_name="Monitor 2",monitor_type="http",monitor_url="https://host-2.example.lan",monitor_hostname="null",monitor_port="null"} 1
+monitor_cert_is_valid{monitor_id="5",monitor_name="Monitor 5",monitor_type="http",monitor_url="https://host-3.example.lan",monitor_hostname="null",monitor_port="null"} 1
+monitor_cert_is_valid{monitor_id="6",monitor_name="Monitor 6",monitor_type="http",monitor_url="https://host-4.example.lan",monitor_hostname="null",monitor_port="null"} 1
+monitor_cert_is_valid{monitor_id="11",monitor_name="Monitor 11",monitor_type="http",monitor_url="https://192.0.2.5:8006",monitor_hostname="null",monitor_port="null"} 0
+monitor_cert_is_valid{monitor_id="12",monitor_name="Monitor 12",monitor_type="http",monitor_url="https://192.0.2.6:8006",monitor_hostname="null",monitor_port="null"} 0
+monitor_cert_is_valid{monitor_id="13",monitor_name="Monitor 13",monitor_type="http",monitor_url="https://192.0.2.7:8006",monitor_hostname="null",monitor_port="null"} 0
+
+# HELP monitor_uptime_ratio Uptime ratio calculated over sliding window specified by the 'window' label. (0.0 - 1.0)
+# TYPE monitor_uptime_ratio gauge
+monitor_uptime_ratio{monitor_id="1",monitor_name="Monitor 1",monitor_type="http",monitor_url="https://host-1.example.lan",monitor_hostname="null",monitor_port="null",window="1d"} 1
+monitor_uptime_ratio{monitor_id="1",monitor_name="Monitor 1",monitor_type="http",monitor_url="https://host-1.example.lan",monitor_hostname="null",monitor_port="null",window="30d"} 0.9904871854075271
+monitor_uptime_ratio{monitor_id="1",monitor_name="Monitor 1",monitor_type="http",monitor_url="https://host-1.example.lan",monitor_hostname="null",monitor_port="null",window="365d"} 0.992283815188598
+monitor_uptime_ratio{monitor_id="2",monitor_name="Monitor 2",monitor_type="http",monitor_url="https://host-2.example.lan",monitor_hostname="null",monitor_port="null",window="1d"} 1
+monitor_uptime_ratio{monitor_id="2",monitor_name="Monitor 2",monitor_type="http",monitor_url="https://host-2.example.lan",monitor_hostname="null",monitor_port="null",window="30d"} 0.9905333641191411
+monitor_uptime_ratio{monitor_id="2",monitor_name="Monitor 2",monitor_type="http",monitor_url="https://host-2.example.lan",monitor_hostname="null",monitor_port="null",window="365d"} 0.9918118517987534
+monitor_uptime_ratio{monitor_id="3",monitor_name="Monitor 3",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.8",monitor_port="22",window="1d"} 1
+monitor_uptime_ratio{monitor_id="3",monitor_name="Monitor 3",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.8",monitor_port="22",window="30d"} 0.9999076425767721
+monitor_uptime_ratio{monitor_id="3",monitor_name="Monitor 3",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.8",monitor_port="22",window="365d"} 0.9967954863808172
+monitor_uptime_ratio{monitor_id="6",monitor_name="Monitor 6",monitor_type="http",monitor_url="https://host-4.example.lan",monitor_hostname="null",monitor_port="null",window="1d"} 0.9844302901627743
+monitor_uptime_ratio{monitor_id="6",monitor_name="Monitor 6",monitor_type="http",monitor_url="https://host-4.example.lan",monitor_hostname="null",monitor_port="null",window="30d"} 0.9899792195797738
+monitor_uptime_ratio{monitor_id="6",monitor_name="Monitor 6",monitor_type="http",monitor_url="https://host-4.example.lan",monitor_hostname="null",monitor_port="null",window="365d"} 0.9939387045402841
+monitor_uptime_ratio{monitor_id="5",monitor_name="Monitor 5",monitor_type="http",monitor_url="https://host-3.example.lan",monitor_hostname="null",monitor_port="null",window="1d"} 1
+monitor_uptime_ratio{monitor_id="5",monitor_name="Monitor 5",monitor_type="http",monitor_url="https://host-3.example.lan",monitor_hostname="null",monitor_port="null",window="30d"} 0.9893705518070062
+monitor_uptime_ratio{monitor_id="5",monitor_name="Monitor 5",monitor_type="http",monitor_url="https://host-3.example.lan",monitor_hostname="null",monitor_port="null",window="365d"} 0.9879433085199752
+monitor_uptime_ratio{monitor_id="8",monitor_name="Monitor 8",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.9",monitor_port="8200",window="1d"} 1
+monitor_uptime_ratio{monitor_id="8",monitor_name="Monitor 8",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.9",monitor_port="8200",window="30d"} 0.38817824982682986
+monitor_uptime_ratio{monitor_id="8",monitor_name="Monitor 8",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.9",monitor_port="8200",window="365d"} 0.63017442824132
+monitor_uptime_ratio{monitor_id="9",monitor_name="Monitor 9",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.10",monitor_port="8200",window="1d"} 1
+monitor_uptime_ratio{monitor_id="9",monitor_name="Monitor 9",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.10",monitor_port="8200",window="30d"} 0.3878549988455322
+monitor_uptime_ratio{monitor_id="9",monitor_name="Monitor 9",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.10",monitor_port="8200",window="365d"} 0.6299989274954418
+monitor_uptime_ratio{monitor_id="10",monitor_name="Monitor 10",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.11",monitor_port="8200",window="1d"} 0.9992922859164898
+monitor_uptime_ratio{monitor_id="10",monitor_name="Monitor 10",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.11",monitor_port="8200",window="30d"} 0.38813207111521586
+monitor_uptime_ratio{monitor_id="10",monitor_name="Monitor 10",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.11",monitor_port="8200",window="365d"} 0.6301419281031945
+monitor_uptime_ratio{monitor_id="11",monitor_name="Monitor 11",monitor_type="http",monitor_url="https://192.0.2.5:8006",monitor_hostname="null",monitor_port="null",window="1d"} 1
+monitor_uptime_ratio{monitor_id="11",monitor_name="Monitor 11",monitor_type="http",monitor_url="https://192.0.2.5:8006",monitor_hostname="null",monitor_port="null",window="30d"} 0.9999076425767721
+monitor_uptime_ratio{monitor_id="11",monitor_name="Monitor 11",monitor_type="http",monitor_url="https://192.0.2.5:8006",monitor_hostname="null",monitor_port="null",window="365d"} 0.9971971854799901
+monitor_uptime_ratio{monitor_id="12",monitor_name="Monitor 12",monitor_type="http",monitor_url="https://192.0.2.6:8006",monitor_hostname="null",monitor_port="null",window="1d"} 1
+monitor_uptime_ratio{monitor_id="12",monitor_name="Monitor 12",monitor_type="http",monitor_url="https://192.0.2.6:8006",monitor_hostname="null",monitor_port="null",window="30d"} 0.9999076425767721
+monitor_uptime_ratio{monitor_id="12",monitor_name="Monitor 12",monitor_type="http",monitor_url="https://192.0.2.6:8006",monitor_hostname="null",monitor_port="null",window="365d"} 0.9973837388808903
+monitor_uptime_ratio{monitor_id="13",monitor_name="Monitor 13",monitor_type="http",monitor_url="https://192.0.2.7:8006",monitor_hostname="null",monitor_port="null",window="1d"} 1
+monitor_uptime_ratio{monitor_id="13",monitor_name="Monitor 13",monitor_type="http",monitor_url="https://192.0.2.7:8006",monitor_hostname="null",monitor_port="null",window="30d"} 1
+monitor_uptime_ratio{monitor_id="13",monitor_name="Monitor 13",monitor_type="http",monitor_url="https://192.0.2.7:8006",monitor_hostname="null",monitor_port="null",window="365d"} 1
+
+# HELP monitor_response_time_seconds Average response time in seconds calculated over sliding window specified by the 'window' label
+# TYPE monitor_response_time_seconds gauge
+monitor_response_time_seconds{monitor_id="1",monitor_name="Monitor 1",monitor_type="http",monitor_url="https://host-1.example.lan",monitor_hostname="null",monitor_port="null",window="1d"} 0.2095654635527247
+monitor_response_time_seconds{monitor_id="1",monitor_name="Monitor 1",monitor_type="http",monitor_url="https://host-1.example.lan",monitor_hostname="null",monitor_port="null",window="30d"} 0.18764744277122483
+monitor_response_time_seconds{monitor_id="1",monitor_name="Monitor 1",monitor_type="http",monitor_url="https://host-1.example.lan",monitor_hostname="null",monitor_port="null",window="365d"} 0.18996935382962485
+monitor_response_time_seconds{monitor_id="2",monitor_name="Monitor 2",monitor_type="http",monitor_url="https://host-2.example.lan",monitor_hostname="null",monitor_port="null",window="1d"} 0.13254493984430288
+monitor_response_time_seconds{monitor_id="2",monitor_name="Monitor 2",monitor_type="http",monitor_url="https://host-2.example.lan",monitor_hostname="null",monitor_port="null",window="30d"} 0.13052018648018643
+monitor_response_time_seconds{monitor_id="2",monitor_name="Monitor 2",monitor_type="http",monitor_url="https://host-2.example.lan",monitor_hostname="null",monitor_port="null",window="365d"} 0.19876084614019987
+monitor_response_time_seconds{monitor_id="3",monitor_name="Monitor 3",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.8",monitor_port="22",window="1d"} 0.0006914366595895258
+monitor_response_time_seconds{monitor_id="3",monitor_name="Monitor 3",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.8",monitor_port="22",window="30d"} 0.0007414676950076199
+monitor_response_time_seconds{monitor_id="3",monitor_name="Monitor 3",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.8",monitor_port="22",window="365d"} 0.0009084690500643941
+monitor_response_time_seconds{monitor_id="6",monitor_name="Monitor 6",monitor_type="http",monitor_url="https://host-4.example.lan",monitor_hostname="null",monitor_port="null",window="1d"} 0.14452695902228613
+monitor_response_time_seconds{monitor_id="6",monitor_name="Monitor 6",monitor_type="http",monitor_url="https://host-4.example.lan",monitor_hostname="null",monitor_port="null",window="30d"} 0.14316120906801008
+monitor_response_time_seconds{monitor_id="6",monitor_name="Monitor 6",monitor_type="http",monitor_url="https://host-4.example.lan",monitor_hostname="null",monitor_port="null",window="365d"} 0.11163985939671381
+monitor_response_time_seconds{monitor_id="5",monitor_name="Monitor 5",monitor_type="http",monitor_url="https://host-3.example.lan",monitor_hostname="null",monitor_port="null",window="1d"} 1.1062724699221516
+monitor_response_time_seconds{monitor_id="5",monitor_name="Monitor 5",monitor_type="http",monitor_url="https://host-3.example.lan",monitor_hostname="null",monitor_port="null",window="30d"} 1.1325559603886401
+monitor_response_time_seconds{monitor_id="5",monitor_name="Monitor 5",monitor_type="http",monitor_url="https://host-3.example.lan",monitor_hostname="null",monitor_port="null",window="365d"} 0.7889603120547776
+monitor_response_time_seconds{monitor_id="8",monitor_name="Monitor 8",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.9",monitor_port="8200",window="1d"} 0.0011146496815286624
+monitor_response_time_seconds{monitor_id="8",monitor_name="Monitor 8",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.9",monitor_port="8200",window="30d"} 0.0010962407803949555
+monitor_response_time_seconds{monitor_id="8",monitor_name="Monitor 8",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.9",monitor_port="8200",window="365d"} 0.0010543220955239582
+monitor_response_time_seconds{monitor_id="9",monitor_name="Monitor 9",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.10",monitor_port="8200",window="1d"} 0.008566878980891719
+monitor_response_time_seconds{monitor_id="9",monitor_name="Monitor 9",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.10",monitor_port="8200",window="30d"} 0.009230503631384689
+monitor_response_time_seconds{monitor_id="9",monitor_name="Monitor 9",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.10",monitor_port="8200",window="365d"} 0.002641553818772731
+monitor_response_time_seconds{monitor_id="10",monitor_name="Monitor 10",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.11",monitor_port="8200",window="1d"} 0.0005205382436260622
+monitor_response_time_seconds{monitor_id="10",monitor_name="Monitor 10",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.11",monitor_port="8200",window="30d"} 0.0002953004164187984
+monitor_response_time_seconds{monitor_id="10",monitor_name="Monitor 10",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.11",monitor_port="8200",window="365d"} 0.0003107087044649258
+monitor_response_time_seconds{monitor_id="11",monitor_name="Monitor 11",monitor_type="http",monitor_url="https://192.0.2.5:8006",monitor_hostname="null",monitor_port="null",window="1d"} 0.009038924274593064
+monitor_response_time_seconds{monitor_id="11",monitor_name="Monitor 11",monitor_type="http",monitor_url="https://192.0.2.5:8006",monitor_hostname="null",monitor_port="null",window="30d"} 0.008422204775319818
+monitor_response_time_seconds{monitor_id="11",monitor_name="Monitor 11",monitor_type="http",monitor_url="https://192.0.2.5:8006",monitor_hostname="null",monitor_port="null",window="365d"} 0.009123282445237147
+monitor_response_time_seconds{monitor_id="12",monitor_name="Monitor 12",monitor_type="http",monitor_url="https://192.0.2.6:8006",monitor_hostname="null",monitor_port="null",window="1d"} 0.013427459306440199
+monitor_response_time_seconds{monitor_id="12",monitor_name="Monitor 12",monitor_type="http",monitor_url="https://192.0.2.6:8006",monitor_hostname="null",monitor_port="null",window="30d"} 0.012834526393571332
+monitor_response_time_seconds{monitor_id="12",monitor_name="Monitor 12",monitor_type="http",monitor_url="https://192.0.2.6:8006",monitor_hostname="null",monitor_port="null",window="365d"} 0.012869472703218785
+monitor_response_time_seconds{monitor_id="13",monitor_name="Monitor 13",monitor_type="http",monitor_url="https://192.0.2.7:8006",monitor_hostname="null",monitor_port="null",window="1d"} 0.011686482661004954
+monitor_response_time_seconds{monitor_id="13",monitor_name="Monitor 13",monitor_type="http",monitor_url="https://192.0.2.7:8006",monitor_hostname="null",monitor_port="null",window="30d"} 0.01148737012237359
+monitor_response_time_seconds{monitor_id="13",monitor_name="Monitor 13",monitor_type="http",monitor_url="https://192.0.2.7:8006",monitor_hostname="null",monitor_port="null",window="365d"} 0.011722577919334395
+
+# HELP monitor_response_time Monitor Response Time (ms)
+# TYPE monitor_response_time gauge
+monitor_response_time{monitor_id="1",monitor_name="Monitor 1",monitor_type="http",monitor_url="https://host-1.example.lan",monitor_hostname="null",monitor_port="null"} 205
+monitor_response_time{monitor_id="2",monitor_name="Monitor 2",monitor_type="http",monitor_url="https://host-2.example.lan",monitor_hostname="null",monitor_port="null"} 129
+monitor_response_time{monitor_id="3",monitor_name="Monitor 3",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.8",monitor_port="22"} 1
+monitor_response_time{monitor_id="6",monitor_name="Monitor 6",monitor_type="http",monitor_url="https://host-4.example.lan",monitor_hostname="null",monitor_port="null"} -1
+monitor_response_time{monitor_id="5",monitor_name="Monitor 5",monitor_type="http",monitor_url="https://host-3.example.lan",monitor_hostname="null",monitor_port="null"} 1084
+monitor_response_time{monitor_id="8",monitor_name="Monitor 8",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.9",monitor_port="8200"} 2
+monitor_response_time{monitor_id="9",monitor_name="Monitor 9",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.10",monitor_port="8200"} 6
+monitor_response_time{monitor_id="10",monitor_name="Monitor 10",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.11",monitor_port="8200"} 0
+monitor_response_time{monitor_id="11",monitor_name="Monitor 11",monitor_type="http",monitor_url="https://192.0.2.5:8006",monitor_hostname="null",monitor_port="null"} 8
+monitor_response_time{monitor_id="12",monitor_name="Monitor 12",monitor_type="http",monitor_url="https://192.0.2.6:8006",monitor_hostname="null",monitor_port="null"} 11
+monitor_response_time{monitor_id="13",monitor_name="Monitor 13",monitor_type="http",monitor_url="https://192.0.2.7:8006",monitor_hostname="null",monitor_port="null"} 12
+
+# HELP monitor_status Monitor Status (1 = UP, 0= DOWN, 2= PENDING, 3= MAINTENANCE)
+# TYPE monitor_status gauge
+monitor_status{monitor_id="1",monitor_name="Monitor 1",monitor_type="http",monitor_url="https://host-1.example.lan",monitor_hostname="null",monitor_port="null"} 1
+monitor_status{monitor_id="2",monitor_name="Monitor 2",monitor_type="http",monitor_url="https://host-2.example.lan",monitor_hostname="null",monitor_port="null"} 1
+monitor_status{monitor_id="3",monitor_name="Monitor 3",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.8",monitor_port="22"} 1
+monitor_status{monitor_id="6",monitor_name="Monitor 6",monitor_type="http",monitor_url="https://host-4.example.lan",monitor_hostname="null",monitor_port="null"} 0
+monitor_status{monitor_id="5",monitor_name="Monitor 5",monitor_type="http",monitor_url="https://host-3.example.lan",monitor_hostname="null",monitor_port="null"} 1
+monitor_status{monitor_id="8",monitor_name="Monitor 8",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.9",monitor_port="8200"} 1
+monitor_status{monitor_id="9",monitor_name="Monitor 9",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.10",monitor_port="8200"} 1
+monitor_status{monitor_id="10",monitor_name="Monitor 10",monitor_type="port",monitor_url="null",monitor_hostname="192.0.2.11",monitor_port="8200"} 1
+monitor_status{monitor_id="11",monitor_name="Monitor 11",monitor_type="http",monitor_url="https://192.0.2.5:8006",monitor_hostname="null",monitor_port="null"} 1
+monitor_status{monitor_id="12",monitor_name="Monitor 12",monitor_type="http",monitor_url="https://192.0.2.6:8006",monitor_hostname="null",monitor_port="null"} 1
+monitor_status{monitor_id="13",monitor_name="Monitor 13",monitor_type="http",monitor_url="https://192.0.2.7:8006",monitor_hostname="null",monitor_port="null"} 1

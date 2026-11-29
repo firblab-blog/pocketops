@@ -1,0 +1,4 @@
+unlock: none
+sources:
+  kuma: { type: uptime_kuma, url: http://status.example.lan, api_key: { secret: kuma } }
+screens: [home]

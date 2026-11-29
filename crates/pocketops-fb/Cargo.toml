@@ -1,0 +1,25 @@
+[package]
+name = "pocketops-fb"
+description = "CardputerZero frontend for pocketops (embedded-graphics, 320x170 RGB565)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pocketops-core.workspace = true
+embedded-graphics.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+evdev.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+# Pure-Rust off-screen display + PNG output for previews and snapshot tests.
+# The SDL window feature is off so CI and builds need no native libraries.
+embedded-graphics-simulator = { workspace = true }
+
+[lints]
+workspace = true

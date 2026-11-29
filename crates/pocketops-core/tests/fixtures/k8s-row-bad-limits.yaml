@@ -1,0 +1,11 @@
+unlock: none
+sources:
+  prom: { type: prometheus, url: https://prometheus.example.lan }
+screens: [k8s]
+k8s:
+  rows:
+    - { label: MIXED, source: prom, query: up, of: 3, warn_above: 0 }
+    - { label: ORDER, source: prom, query: up, warn_above: 5, crit_above: 5 }
+    - { label: FLIP, source: prom, query: up, warn_below: 3, crit_below: 14 }
+    - { label: NAN, source: prom, query: up, warn_above: .nan }
+    - { label: SRC, source: nope, query: up }

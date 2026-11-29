@@ -1,0 +1,64 @@
+# Every v1 adapter, with Prometheus/Alertmanager reached through Grafana's
+# datasource proxy (one read-only Grafana Viewer service-account token).
+unlock: pin
+sources:
+  pve:
+    type: proxmox
+    url: https://pve.example.lan:8006
+    token_id: pocketops@pve!ro
+    token_secret: { secret: pve }
+  kuma:
+    type: uptime_kuma
+    url: https://status.example.lan
+    api_key: { secret: kuma }
+  prom:
+    type: prometheus
+    url: https://grafana.example.lan
+    transport: { grafana_proxy: { datasource_uid: prometheus } }
+    auth: { bearer: { secret: grafana } }
+  am:
+    type: alertmanager
+    via: prom
+    datasource_uid: alertmanager
+screens: [home, alerts, proxmox, k8s, portcheck, console]
+home:
+  layout: auto        # auto | list | problems | tiles | chips | dense
+  rows:
+    - label: K3S
+      source: prom
+      query: sum(kube_node_status_condition{condition="Ready",status="true"})
+      of: 3
+k8s:
+  # One number per query. `of`: expected total. `warn_above`/`crit_above`:
+  # should stay low. `warn_below`/`crit_below`: should stay high. No data
+  # (for example no certificates) reads as unknown, never OK.
+  rows:
+    - label: NODES
+      source: prom
+      query: sum(kube_node_status_condition{condition="Ready",status="true"})
+      of: 3
+    - label: PODS     # pods not running (kube-state-metrics)
+      source: prom
+      query: sum(kube_pod_status_phase{phase=~"Pending|Failed|Unknown"})
+      warn_above: 0
+    - label: CERTS    # days until the first certificate expires (cert-manager)
+      source: prom
+      query: min(certmanager_certificate_expiration_timestamp_seconds - time()) / 86400
+      warn_below: 14
+      crit_below: 3
+portcheck:
+  expected: /etc/pocketops/ports.yaml   # see examples/config/ports.yaml
+  interface: eth0                       # the wired interface (default eth0)
+console:
+  # A stable name for the USB serial adapter (ls /dev/serial/by-id/).
+  device: /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A10ABCDE-if00-port0
+  baud: 115200          # network gear often uses 9600
+refresh:
+  every: 60             # seconds between reads of each source (10-3600)
+  stale_after: 180      # older data shows as STALE with its age (default 3 x every)
+  sources:
+    pve: { every: 30 }  # per-source override
+idle:
+  # The screen turns off after the device's own screen timeout (the
+  # launcher's setting). This locks an untouched device, like `L`.
+  lock_after: 600       # seconds (default 600); 0 = never; else 60-86400

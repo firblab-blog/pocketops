@@ -1,0 +1,5 @@
+unlock: none
+sources:
+  kuma: { type: uptime_kuma, url: https://status.example.lan, api_key: { secret: kuma } }
+  am: { type: alertmanager, via: kuma }
+screens: [home, alerts]

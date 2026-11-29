@@ -1,0 +1,22 @@
+[package]
+name = "pocketops"
+description = "pocketops: read-only homelab status on a CardputerZero"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+pocketops-core.workspace = true
+pocketops-fb = { path = "../pocketops-fb", version = "0.3.0" }
+embedded-graphics.workspace = true
+secrecy.workspace = true
+rpassword.workspace = true
+jiff.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+linux-keyutils.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true
