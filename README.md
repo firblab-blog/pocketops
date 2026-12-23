@@ -21,6 +21,14 @@ app, pocketops-pager.
 It also has a **port check** screen (which switch port and VLAN am I on, and is
 that what I expected?) and a **serial console**.
 
+| | |
+|---|---|
+| ![HOME: an icon per service, each with a health badge](docs/images/home.png) | ![PROXMOX: nodes with CPU, memory and disk use](docs/images/proxmox.png) |
+| ![KUMA: monitors, problems first](docs/images/kuma.png) | ![PORTCHECK: a port on the wrong VLAN](docs/images/portcheck.png) |
+
+The screenshots show sample data, enlarged four times. They come from the
+snapshot tests (`crates/pocketops-fb/tests/snapshots`).
+
 > **Status: 0.3.** On a real CardputerZero, HOME, PROXMOX, KUMA, ALERTS and
 > K8S show live data, and the encrypted secret store, PIN unlock, the setup
 > wizard (on the device or over SSH), idle screen-off and auto-lock work.
