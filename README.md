@@ -21,13 +21,15 @@ app, pocketops-pager.
 It also has a **port check** screen (which switch port and VLAN am I on, and is
 that what I expected?) and a **serial console**.
 
-> **Status: 0.3, in daily use on one CardputerZero.** Every screen above works
-> on the device: HOME, PROXMOX, KUMA, ALERTS, K8S, PORTCHECK
-> ([docs/portcheck.md](docs/portcheck.md)) and CONSOLE
-> ([docs/console.md](docs/console.md)), with the encrypted secret store, PIN
-> unlock, the setup wizard (on the device or over SSH), idle screen-off and
-> auto-lock. Releases are on this repository's [Releases](../../releases) page.
-> See [docs/design.md](docs/design.md) for the design and milestones.
+> **Status: 0.3.** On a real CardputerZero, HOME, PROXMOX, KUMA, ALERTS and
+> K8S show live data, and the encrypted secret store, PIN unlock, the setup
+> wizard (on the device or over SSH), idle screen-off and auto-lock work.
+> PORTCHECK ([docs/portcheck.md](docs/portcheck.md)) and CONSOLE
+> ([docs/console.md](docs/console.md)) are built and covered by tests, but
+> haven't been tried on hardware yet: PORTCHECK on a real switch port, and
+> CONSOLE with a USB serial adapter. Releases are on this repository's
+> [Releases](../../releases) page. See [docs/design.md](docs/design.md) for the
+> design and milestones.
 
 ## Install on the CardputerZero
 

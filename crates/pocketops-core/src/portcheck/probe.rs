@@ -132,16 +132,14 @@ mod tests {
 
     #[test]
     fn unanswered_is_not_open() {
-        // TEST-NET-1: never routed; depending on the network this times out
-        // or is unreachable, but it is never open.
+        // TEST-NET-1: never routed, so it is never open. How it fails depends
+        // on the network: a timeout, unreachable, or refused where a firewall
+        // rejects on the target's behalf (Kubernetes network policies do).
         let r = tcp(
             SocketAddrV4::new(Ipv4Addr::new(192, 0, 2, 1), 9),
             None,
             Duration::from_millis(300),
         );
-        assert!(
-            matches!(r, Outcome::Timeout | Outcome::Unreachable | Outcome::Error),
-            "{r:?}"
-        );
+        assert_ne!(r, Outcome::Open);
     }
 }

@@ -59,7 +59,7 @@ jiff = { version = "=1.0.1", default-features = false, features = ["std", "tz-sy
 # setup (pocketops::handoff). A safe wrapper over keyctl(2), so pocketops stays
 # free of unsafe code; Linux only. Pinned exactly; bump deliberately.
 linux-keyutils = { version = "=0.2.5", default-features = false }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 # Same version ureq and serde-saphyr already pull in; Basic auth encoding.
 base64 = { version = "0.23.1", default-features = false, features = ["alloc"] }
 # Test-only TLS server certificates (ring backend, no aws-lc C build).

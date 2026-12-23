@@ -20,7 +20,7 @@ creates the GitLab release. Nothing is published by hand.
    ```bash
    git switch main && git pull --ff-only
    git tag -a v0.3.0 -m "pocketops 0.3.0"
-   git push origin v0.3.0
+   git push gitlab v0.3.0
    ```
 
 3. **Watch the tag pipeline.** On success, the release page lists the
